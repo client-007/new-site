@@ -305,16 +305,15 @@
     const play = c => {
       stop();
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0`;
+      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
       f.title = c.querySelector('.vid__name').textContent;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       c.querySelector('a').hidden = true;
       c.querySelector('.vid__frame').append(f);
+      f.addEventListener('load', () => f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*'));
       playing = c; f.focus({ preventScroll: true });
     };
-    vids.querySelector('.vids__btn--next').addEventListener('click', () => go(pos + 1));
-    vids.querySelector('.vids__btn--prev').addEventListener('click', () => go(pos - 1));
     vids.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') go(pos + 1); else if (e.key === 'ArrowRight') go(pos - 1); else return;
       e.preventDefault();
@@ -334,7 +333,7 @@
     const end = () => {
       if (x0 === null) return; x0 = null;
       if (!moved) return;
-      track.classList.remove('is-drag');
+      track.classList.remove('is-drag'); idle = 0;
       const d = pos - p0; pos = Math.abs(d) > 0.15 ? p0 + (Math.round(d) || Math.sign(d)) : p0; layout();
     };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
@@ -347,6 +346,21 @@
       go(pos + Math.round(parseFloat(c.style.getPropertyValue('--o')))); play(c);
     });
     vids.classList.add('is-ready'); layout();
+    // video finished: back to its cover, so the carousel can move on
+    addEventListener('message', e => {
+      if (!playing || e.source !== playing.querySelector('iframe').contentWindow) return;
+      try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 0) { stop(); idle = 0; } } catch (err) { /* not a player message */ }
+    });
+    // moves one video every 5 seconds; waits while a video plays, on drag, hover or keyboard focus, and off screen
+    let idle = 0, seen = false;
+    if (!reduce && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; idle = 0; }, { threshold: 0.3 }).observe(track);
+      setInterval(() => {
+        const busy = playing || x0 !== null || !seen || document.hidden || (canHover && track.matches(':hover')) || track.querySelector(':focus-visible');
+        idle = busy ? 0 : idle + 250;
+        if (idle >= 5000) { idle = 0; go(pos + 1); }
+      }, 250);
+    }
   }
 
   /* --- FAQ: one open at a time, smooth open/close --- */
