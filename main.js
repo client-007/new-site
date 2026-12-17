@@ -284,6 +284,71 @@
     addEventListener('load', buildPath);
   }
 
+  /* --- Review videos: endless full-bleed carousel; YouTube loads only after a click --- */
+  const vids = document.querySelector('.vids');
+  if (vids) {
+    const track = vids.querySelector('.vids__track');
+    const cards = [...track.children], N = cards.length;
+    let pos = 0, playing = null;                 // pos: index of the centred video (fractional while dragging)
+    const layout = () => cards.forEach((c, i) => {
+      const o = ((i - pos + N / 2) % N + N) % N - N / 2;      // shortest way round: -N/2 .. N/2
+      const old = parseFloat(c.style.getPropertyValue('--o'));
+      c.classList.toggle('is-jump', Math.abs(o - old) > N / 2); // wraps from one end to the other, off screen
+      c.style.setProperty('--o', o.toFixed(4));
+      c.style.setProperty('--s', (1 - Math.min(1, Math.abs(o)) * 0.12).toFixed(4));
+      const on = Math.abs(o) < 0.5;
+      c.querySelector('a').tabIndex = on ? 0 : -1;
+      if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
+    });
+    const stop = () => { if (playing) { playing.querySelector('iframe').remove(); playing.querySelector('a').hidden = false; playing = null; } };
+    const go = p => { if (Math.round(p) !== pos) stop(); pos = Math.round(p); layout(); };
+    const play = c => {
+      stop();
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0`;
+      f.title = c.querySelector('.vid__name').textContent;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      c.querySelector('a').hidden = true;
+      c.querySelector('.vid__frame').append(f);
+      playing = c; f.focus({ preventScroll: true });
+    };
+    vids.querySelector('.vids__btn--next').addEventListener('click', () => go(pos + 1));
+    vids.querySelector('.vids__btn--prev').addEventListener('click', () => go(pos - 1));
+    vids.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') go(pos + 1); else if (e.key === 'ArrowRight') go(pos - 1); else return;
+      e.preventDefault();
+      if (track.contains(document.activeElement)) cards[((pos % N) + N) % N].querySelector('a').focus({ preventScroll: true });
+    });
+    // drag / swipe
+    let x0 = null, p0 = 0, moved = false;
+    track.addEventListener('dragstart', e => e.preventDefault());
+    track.addEventListener('pointerdown', e => { if (e.button) return; x0 = e.clientX; p0 = pos; moved = false; });
+    addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) { moved = true; stop(); track.classList.add('is-drag'); }
+      pos = p0 + dx / (cards[0].offsetWidth * 1.1); layout();
+    });
+    const end = () => {
+      if (x0 === null) return; x0 = null;
+      if (!moved) return;
+      track.classList.remove('is-drag');
+      const d = pos - p0; pos = Math.abs(d) > 0.15 ? p0 + (Math.round(d) || Math.sign(d)) : p0; layout();
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    track.addEventListener('click', e => {
+      const a = e.target.closest('.vid__link'); if (!a) return;
+      if (e.ctrlKey || e.metaKey) return;        // open on YouTube in a new tab
+      e.preventDefault();
+      if (moved) { moved = false; return; }
+      const c = a.closest('.vid');
+      go(pos + Math.round(parseFloat(c.style.getPropertyValue('--o')))); play(c);
+    });
+    vids.classList.add('is-ready'); layout();
+  }
+
   /* --- FAQ: one open at a time, smooth open/close --- */
   const items = [...document.querySelectorAll('.faq details')];
   const anim = (d, open) => {
