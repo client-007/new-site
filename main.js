@@ -284,27 +284,47 @@
     addEventListener('load', buildPath);
   }
 
-  /* --- WhatsApp reviews collage: entrance, soft depth with the cursor, full-size view --- */
+  /* --- WhatsApp reviews: two piled rows (touch scrolls natively, mouse drags), full-size view --- */
   const wall = document.querySelector('.wall');
   if (wall) {
     const cards = [...wall.querySelectorAll('.wa')];
     if (!reduce && 'IntersectionObserver' in window) {
       wall.classList.add('is-wait');
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect(); wall.classList.add('is-in'); wall.classList.remove('is-wait');
-        setTimeout(() => wall.classList.add('is-done'), 1400);
-      }, { threshold: 0.08 });
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); wall.classList.remove('is-wait'); } }, { threshold: 0.08 });
       io.observe(wall);
-      if (canHover) {
-        wall.addEventListener('pointermove', e => {
-          const r = wall.getBoundingClientRect();
-          wall.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * -1).toFixed(3));
-          wall.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * -1).toFixed(3));
-        });
-        wall.addEventListener('pointerleave', () => { wall.style.setProperty('--px', 0); wall.style.setProperty('--py', 0); });
-      }
     }
+    let dragged = false;                          // a drag must not open the review under the cursor
+    wall.querySelectorAll('.wall__row').forEach(row => {
+      let x0 = null, s0 = 0, v = 0, lx = 0, lt = 0, raf = 0;
+      row.addEventListener('dragstart', e => e.preventDefault());
+      row.addEventListener('pointerdown', e => {
+        dragged = false;
+        if (e.pointerType !== 'mouse' || e.button) return;
+        cancelAnimationFrame(raf); x0 = lx = e.clientX; s0 = row.scrollLeft; v = 0; lt = performance.now();
+      });
+      addEventListener('pointermove', e => {
+        if (x0 === null) return;
+        if (!dragged && Math.abs(e.clientX - x0) < 6) return;
+        dragged = true; row.classList.add('is-drag');
+        row.scrollLeft = s0 - (e.clientX - x0);
+        const t = performance.now(), dt = Math.max(1, t - lt);
+        v = 0.7 * v + 0.3 * (e.clientX - lx) / dt; lx = e.clientX; lt = t;
+      });
+      const up = () => {
+        if (x0 === null) return;
+        x0 = null; row.classList.remove('is-drag');
+        if (!dragged || reduce || performance.now() - lt > 80) return;
+        let last = performance.now();
+        const glide = t => {                      // short glide after letting go
+          const dt = Math.min(40, t - last); last = t;
+          row.scrollLeft -= v * dt; v *= Math.pow(0.995, dt);
+          if (Math.abs(v) > 0.03) raf = requestAnimationFrame(glide);
+        };
+        raf = requestAnimationFrame(glide);
+      };
+      addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+    wall.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     const view = document.querySelector('.wa-view');
     if (view && view.showModal) {
       const big = view.querySelector('img'), box = view.querySelector('.wa-view__scroll');
