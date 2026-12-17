@@ -284,6 +284,51 @@
     addEventListener('load', buildPath);
   }
 
+  /* --- WhatsApp reviews collage: entrance, soft depth with the cursor, full-size view --- */
+  const wall = document.querySelector('.wall');
+  if (wall) {
+    const cards = [...wall.querySelectorAll('.wa')];
+    if (!reduce && 'IntersectionObserver' in window) {
+      wall.classList.add('is-wait');
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect(); wall.classList.add('is-in'); wall.classList.remove('is-wait');
+        setTimeout(() => wall.classList.add('is-done'), 1400);
+      }, { threshold: 0.08 });
+      io.observe(wall);
+      if (canHover) {
+        wall.addEventListener('pointermove', e => {
+          const r = wall.getBoundingClientRect();
+          wall.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * -1).toFixed(3));
+          wall.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * -1).toFixed(3));
+        });
+        wall.addEventListener('pointerleave', () => { wall.style.setProperty('--px', 0); wall.style.setProperty('--py', 0); });
+      }
+    }
+    const view = document.querySelector('.wa-view');
+    if (view && view.showModal) {
+      const big = view.querySelector('img'), box = view.querySelector('.wa-view__scroll');
+      cards.forEach(c => c.querySelector('a').addEventListener('click', e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        const a = e.currentTarget, s = a.querySelector('img');
+        big.className = ''; big.width = s.getAttribute('width'); big.height = s.getAttribute('height');
+        big.alt = s.alt; big.src = a.href;
+        view.showModal(); box.scrollTop = 0;
+        document.documentElement.style.overflow = 'hidden';
+      }));
+      big.addEventListener('click', e => {     // second step: zoom into the spot that was clicked
+        const r = big.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        big.classList.toggle('is-zoom');
+        const n = big.getBoundingClientRect(), b = box.getBoundingClientRect();
+        box.scrollBy(n.left + fx * n.width - (b.left + b.width / 2), n.top + fy * n.height - (b.top + b.height / 2));
+      });
+      view.querySelector('.wa-view__close').addEventListener('click', () => view.close());
+      view.addEventListener('click', e => { if (e.target === view) view.close(); });
+      view.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+    }
+  }
+
   /* --- Review videos: endless full-bleed carousel; YouTube loads only after a click --- */
   const vids = document.querySelector('.vids');
   if (vids) {
