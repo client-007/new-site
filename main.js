@@ -284,7 +284,7 @@
     addEventListener('load', buildPath);
   }
 
-  /* --- WhatsApp reviews: two piled rows (touch scrolls natively, mouse drags), full-size view --- */
+  /* --- WhatsApp reviews: one piled row (touch scrolls natively, mouse drags), full-size view --- */
   const wall = document.querySelector('.wall');
   if (wall) {
     const cards = [...wall.querySelectorAll('.wa')];
@@ -293,6 +293,10 @@
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); wall.classList.remove('is-wait'); } }, { threshold: 0.08 });
       io.observe(wall);
     }
+    // start with the highlighted review in the middle of the screen
+    const main = wall.querySelector('.wa--main'), row0 = wall.querySelector('.wall__row');
+    const centre = () => { if (!main || !row0) return; const r = main.getBoundingClientRect(), rr = row0.getBoundingClientRect(), tx = parseFloat(getComputedStyle(row0.firstElementChild).translate) || 0; row0.scrollLeft += (r.left - tx + r.width / 2) - (rr.left + rr.width / 2); };
+    addEventListener('load', centre); centre();
     let dragged = false;                          // a drag must not open the review under the cursor
     wall.querySelectorAll('.wall__row').forEach(row => {
       let x0 = null, s0 = 0, v = 0, lx = 0, lt = 0, raf = 0;
