@@ -362,10 +362,10 @@
       c.style.setProperty('--o', o.toFixed(4));
       c.style.setProperty('--s', (1 - Math.min(1, Math.abs(o)) * 0.12).toFixed(4));
       const on = Math.abs(o) < 0.5;
-      c.querySelector('a').tabIndex = on ? 0 : -1;
+      c.querySelector('.vid__link').tabIndex = on ? 0 : -1;
       if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
     });
-    const stop = () => { if (playing) { playing.querySelector('iframe').remove(); playing.querySelector('a').hidden = false; playing = null; } };
+    const stop = () => { if (playing) { playing.querySelector('iframe').remove(); playing.querySelector('.vid__link').hidden = false; playing = null; } };
     const go = p => { if (Math.round(p) !== pos) stop(); pos = Math.round(p); layout(); };
     const play = c => {
       stop();
@@ -374,7 +374,7 @@
       f.title = c.querySelector('.vid__name').textContent;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
-      c.querySelector('a').hidden = true;
+      c.querySelector('.vid__link').hidden = true;
       c.querySelector('.vid__frame').append(f);
       f.addEventListener('load', () => f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*'));
       playing = c; f.focus({ preventScroll: true });
@@ -382,7 +382,7 @@
     vids.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') go(pos + 1); else if (e.key === 'ArrowRight') go(pos - 1); else return;
       e.preventDefault();
-      if (track.contains(document.activeElement)) cards[((pos % N) + N) % N].querySelector('a').focus({ preventScroll: true });
+      if (track.contains(document.activeElement)) cards[((pos % N) + N) % N].querySelector('.vid__link').focus({ preventScroll: true });
     });
     // drag / swipe
     let x0 = null, p0 = 0, moved = false;
@@ -404,7 +404,6 @@
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
     track.addEventListener('click', e => {
       const a = e.target.closest('.vid__link'); if (!a) return;
-      if (e.ctrlKey || e.metaKey) return;        // open on YouTube in a new tab
       e.preventDefault();
       if (moved) { moved = false; return; }
       const c = a.closest('.vid');
