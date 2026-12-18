@@ -287,7 +287,7 @@ h1,h2,h3{margin:0;font-weight:400}
 
 /* ---------- FAQ ---------- */
 .faq{position:relative;overflow:hidden;color:#000;padding:56px 0 48px;
-  background:linear-gradient(rgba(0,0,0,.31),rgba(0,0,0,.31)),radial-gradient(42% 60% at 50% 50%,#e9e9e9 0,#afafaf 25%,#757575 50%,#3a3a3a 75%,#0f0f0f 94%,#000 100%)}
+  background:#000}
 .faq__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,646px);gap:60px;align-items:center;max-width:1094px}
 .faq__side{display:flex;flex-direction:column;align-items:center;gap:40px;text-align:center}
 .faq__side .h2{color:#fff}
