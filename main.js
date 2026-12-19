@@ -138,6 +138,7 @@
     hero:  { base: [150, 150, 150], hot: [40, 210, 30],  a0: 0.053, edge: 0.19, aHot: 0.79 },
     green: { base: [70, 200, 60],   hot: [20, 170, 10],  a0: 0.105, edge: 0,   aHot: 0.84 },
     gray:  { base: [170, 170, 170], hot: [150, 150, 150], a0: 0.105, edge: 0,  aHot: 0.63 },
+    red:   { base: [205, 170, 170], hot: [235, 40, 40], a0: 0.04, edge: 0.10, aHot: 0.5 },
     white: { base: [255, 255, 255], hot: [255, 255, 255], a0: 0.084, edge: 0.26, aHot: 0.89 }
   };
   document.querySelectorAll('canvas[data-dots]').forEach(cv => {
@@ -146,14 +147,14 @@
     const ctx = cv.getContext('2d');
     const host = cv.parentElement;
     let W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
-    const GAP = 22, R = 158, FEATHER = 70, MIN = 0.2;   // R: reach of the glow
+    const PAD = cv.dataset.pad ? +cv.dataset.pad : 12, GAP = 22, R = 158, FEATHER = cv.dataset.feather ? +cv.dataset.feather : 70, MIN = cv.dataset.min != null ? +cv.dataset.min : 0.2;   // R: reach of the glow
     // text areas: dots fade smoothly to 20% under them so they don't hurt readability
     const TEXT_SEL = cv.dataset.text || '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
     const measure = () => {
       const hr = host.getBoundingClientRect();
       zones = [...host.querySelectorAll(TEXT_SEL)].map(el => {
         const r = el.getBoundingClientRect();
-        return [r.left - hr.left - 12, r.top - hr.top - 12, r.right - hr.left + 12, r.bottom - hr.top + 12];
+        return [r.left - hr.left - PAD, r.top - hr.top - PAD, r.right - hr.left + PAD, r.bottom - hr.top + PAD];
       });
     };
     const dim = (x, y) => {
@@ -205,7 +206,7 @@
       // touch devices: a soft glow drifts to random spots in the visible part, away from text —
       // on scroll, and also every few seconds while the section is on screen; a finger on the page pulls it too
       let last = 0;
-      const free = (x, y) => zones.every(([l, t, r, b]) => x < l - 30 || x > r + 30 || y < t - 30 || y > b + 30);
+      const M = Math.min(30, FEATHER / 2), free = (x, y) => zones.every(([l, t, r, b]) => x < l - M || x > r + M || y < t - M || y > b + M);
       const wander = (gapMs) => {
         const now = performance.now(); if (now - last < gapMs || document.hidden) return;
         const r = host.getBoundingClientRect();
