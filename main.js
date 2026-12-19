@@ -135,10 +135,10 @@
 
   /* --- Dots grid that lights up around the cursor (hero, approach, method, FAQ) --- */
   const PALETTE = {
-    hero:  { base: [150, 150, 150], hot: [40, 210, 30],  a0: 0.05, edge: 0.18, aHot: 0.75 },
-    green: { base: [70, 200, 60],   hot: [20, 170, 10],  a0: 0.10, edge: 0,    aHot: 0.8 },
-    gray:  { base: [170, 170, 170], hot: [150, 150, 150], a0: 0.10, edge: 0,   aHot: 0.6 },
-    white: { base: [255, 255, 255], hot: [255, 255, 255], a0: 0.08, edge: 0.25, aHot: 0.85 }
+    hero:  { base: [150, 150, 150], hot: [40, 210, 30],  a0: 0.053, edge: 0.19, aHot: 0.79 },
+    green: { base: [70, 200, 60],   hot: [20, 170, 10],  a0: 0.105, edge: 0,   aHot: 0.84 },
+    gray:  { base: [170, 170, 170], hot: [150, 150, 150], a0: 0.105, edge: 0,  aHot: 0.63 },
+    white: { base: [255, 255, 255], hot: [255, 255, 255], a0: 0.084, edge: 0.26, aHot: 0.89 }
   };
   document.querySelectorAll('canvas[data-dots]').forEach(cv => {
     if (!cv.getContext) return;
@@ -146,7 +146,7 @@
     const ctx = cv.getContext('2d');
     const host = cv.parentElement;
     let W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
-    const GAP = 22, R = 150, FEATHER = 70, MIN = 0.2;
+    const GAP = 22, R = 158, FEATHER = 70, MIN = 0.2;   // R: reach of the glow
     // text areas: dots fade smoothly to 20% under them so they don't hurt readability
     const TEXT_SEL = '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
     const measure = () => {
@@ -177,7 +177,7 @@
           const a = (P.a0 + edge + k * P.aHot) * dim(x, y);
           const c = k > 0 ? P.base.map((v, i) => Math.round(v + (P.hot[i] - v) * k)) : P.base;
           ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-          ctx.beginPath(); ctx.arc(x, y, 1.2 + k * 2.2, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, 1.2 + k * 2.35, 0, 6.283); ctx.fill();
         }
       }
     };
