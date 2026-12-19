@@ -327,7 +327,12 @@ h1,h2,h3{margin:0;font-weight:400}
 .footer__links{display:flex;gap:40px}
 .footer__links a{font-size:24px;letter-spacing:.72px;text-decoration:none}
 .footer__links a:hover{text-decoration:underline}
-.footer__credit{width:286px}
+.footer__credit{width:286px;display:block}
+.footer__credit-link{display:block;border-radius:8px;transform-origin:50% 60%;transition:scale .3s ease}
+.footer__credit-link:hover{scale:1.03}
+.footer__credit-link.is-wiggle{animation:credit-wiggle 1.6s cubic-bezier(.4,0,.2,1) .2s}
+@keyframes credit-wiggle{0%{transform:none}30%{transform:scale(1.06) rotate(-3deg)}60%{transform:scale(1.04) rotate(1.5deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.footer__credit-link{transition:none}.footer__credit-link.is-wiggle{animation:none}}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1180px){

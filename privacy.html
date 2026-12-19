@@ -59,7 +59,18 @@
     <a href="privacy.html">מדיניות פרטיות</a>
     <a href="accessibility.html">הצהרת נגישות</a>
   </nav>
-  <img class="footer__credit" src="assets/footer-credit.png" alt="Webli עיצוב ופיתוח" width="286" height="83">
+  <a class="footer__credit-link" href="https://wa.me/9725XXXXXXXX?text=%D7%94%D7%99%D7%99%20%D7%9C%D7%99%D7%90%D7%95%D7%A8%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%93%D7%A3%20%D7%A0%D7%97%D7%99%D7%AA%D7%94%20%D7%A9%D7%91%D7%A0%D7%99%D7%AA%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%AA%D7%90%D7%9D%20%D7%A9%D7%99%D7%97%D7%94%20%3A%29" target="_blank" rel="noopener" aria-label="Webli עיצוב ופיתוח: שליחת הודעה בוואטסאפ (נפתח בחלון חדש)"><img class="footer__credit" src="assets/footer-credit.png" alt="" width="286" height="83"></a>
 </footer>
+<script>
+/* Webli credit: a gentle grow-and-tilt each time the end of the page comes into view */
+(() => {
+  const el = document.querySelector('.footer__credit-link');
+  if (!el || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { el.classList.remove('is-wiggle'); void el.offsetWidth; el.classList.add('is-wiggle'); }
+  }, { threshold: 1 }).observe(el);
+  el.addEventListener('animationend', () => el.classList.remove('is-wiggle'));
+})();
+</script>
 </body>
 </html>
