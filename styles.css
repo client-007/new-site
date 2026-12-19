@@ -360,7 +360,7 @@ h1,h2,h3{margin:0;font-weight:400}
   .hero__lead{font-size:17px;margin-bottom:18px}
   .eyebrow{margin-bottom:6px}
   .hero .h1{margin-bottom:10px}
-  .hero__visual{height:420px;margin-top:24px}
+  .hero__visual{height:420px;min-height:0;margin-top:24px}
   .hero__photo{width:340px;inset-inline-end:auto;inset-inline-start:50%;translate:50% 0}
   .traffic{width:190px;inset-inline-end:0;top:-14px}
   .benefits{flex-direction:column;align-items:flex-start;padding:18px 22px;gap:12px;margin-top:-30px;width:min(100% - 32px,420px)}

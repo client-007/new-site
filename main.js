@@ -294,8 +294,10 @@
       io.observe(wall);
     }
     // start with the highlighted review in the middle of the screen
-    const main = wall.querySelector('.wa--main'), row0 = wall.querySelector('.wall__row');
-    const centre = () => { if (!main || !row0) return; const r = main.getBoundingClientRect(), rr = row0.getBoundingClientRect(), tx = parseFloat(getComputedStyle(row0.firstElementChild).translate) || 0; row0.scrollLeft += (r.left - tx + r.width / 2) - (rr.left + rr.width / 2); };
+    const row0 = wall.querySelector('.wall__row');
+    // desktop: the highlighted review; phone: the pile with the loan-closed review (1396 + 1403)
+    const startAt = () => matchMedia('(max-width: 900px)').matches ? wall.querySelector('a[href="assets/wa-1396.webp"]')?.closest('.pile') : wall.querySelector('.wa--main');
+    const centre = () => { const main = startAt(); if (!main || !row0) return; const r = main.getBoundingClientRect(), rr = row0.getBoundingClientRect(), tx = parseFloat(getComputedStyle(row0.firstElementChild).translate) || 0; row0.scrollLeft += (r.left - tx + r.width / 2) - (rr.left + rr.width / 2); };
     addEventListener('load', centre); centre();
     let dragged = false;                          // a drag must not open the review under the cursor
     wall.querySelectorAll('.wall__row').forEach(row => {
