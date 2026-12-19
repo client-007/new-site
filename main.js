@@ -148,7 +148,7 @@
     let W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
     const GAP = 22, R = 158, FEATHER = 70, MIN = 0.2;   // R: reach of the glow
     // text areas: dots fade smoothly to 20% under them so they don't hurt readability
-    const TEXT_SEL = '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
+    const TEXT_SEL = cv.dataset.text || '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
     const measure = () => {
       const hr = host.getBoundingClientRect();
       zones = [...host.querySelectorAll(TEXT_SEL)].map(el => {
@@ -202,11 +202,12 @@
       });
       host.addEventListener('pointerleave', () => { tx = ty = mx = my = -999; draw(); });
     } else if (!reduce) {
-      // touch devices: while scrolling, a soft glow drifts to random spots in the visible part, away from text
+      // touch devices: a soft glow drifts to random spots in the visible part, away from text —
+      // on scroll, and also every few seconds while the section is on screen; a finger on the page pulls it too
       let last = 0;
       const free = (x, y) => zones.every(([l, t, r, b]) => x < l - 30 || x > r + 30 || y < t - 30 || y > b + 30);
-      addEventListener('scroll', () => {
-        const now = performance.now(); if (now - last < 1400) return;
+      const wander = (gapMs) => {
+        const now = performance.now(); if (now - last < gapMs || document.hidden) return;
         const r = host.getBoundingClientRect();
         const top = Math.max(0, -r.top), bot = Math.min(H, innerHeight - r.top);
         if (bot - top < 80) return;
@@ -218,6 +219,12 @@
             tx = x; ty = y; if (!raf) raf = requestAnimationFrame(loop); return;
           }
         }
+      };
+      addEventListener('scroll', () => wander(1400), { passive: true });
+      setInterval(() => wander(2400), 2600);
+      host.addEventListener('pointermove', e => {
+        const r = host.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+        if (mx < -900) { mx = tx; my = ty; } last = performance.now(); if (!raf) raf = requestAnimationFrame(loop);
       }, { passive: true });
     }
     new ResizeObserver(size).observe(host);
