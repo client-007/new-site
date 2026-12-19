@@ -8,6 +8,40 @@
     [...t.children].slice(t.children.length / 2).forEach(c => c.setAttribute('aria-hidden', 'true'));
   });
 
+  /* --- Review cards marquee: moves by itself; press to stop it and drag it by hand, it carries on after letting go --- */
+  document.querySelectorAll('[data-marquee]').forEach(mq => {
+    if (reduce) return;                                     // reduced motion: CSS shows a plain scroller instead
+    const t = mq.querySelector('.marquee__track');
+    const rev = mq.classList.contains('marquee--rev');
+    mq.classList.add('is-js');
+    let off = 0, half = 1, speed = 0, held = false, hover = false, wait = 0, x0 = 0, o0 = 0, last = 0, moved = false;
+    const measure = () => { half = t.scrollWidth / 2; speed = half / 46000; };   // one loop in 46s, as before
+    const draw = () => { const o = ((off % half) + half) % half; t.style.transform = `translate3d(${-o}px,0,0)`; };
+    const tick = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      if (!held && !hover && now > wait && !document.hidden) { off += (rev ? -1 : 1) * speed * dt; draw(); }
+      requestAnimationFrame(tick);
+    };
+    mq.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      held = true; moved = false; x0 = e.clientX; o0 = off;
+      mq.setPointerCapture(e.pointerId);
+    });
+    mq.addEventListener('pointermove', e => {
+      if (!held) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) < 4) return;
+      moved = true; mq.classList.add('is-drag');
+      off = o0 - dx; draw();
+    });
+    const up = () => { if (!held) return; held = false; mq.classList.remove('is-drag'); wait = performance.now() + 1500; };
+    mq.addEventListener('pointerup', up); mq.addEventListener('pointercancel', up);
+    if (canHover) { mq.addEventListener('pointerenter', () => hover = true); mq.addEventListener('pointerleave', () => { hover = false; }); }
+    mq.addEventListener('dragstart', e => e.preventDefault());
+    new ResizeObserver(measure).observe(t); measure(); draw();
+    requestAnimationFrame(tick);
+  });
+
   /* --- Credit-card composition: card warped to the Figma angle (homography) + icons orbiting their rings on scroll --- */
   const dash = document.querySelector('.dash');
   if (dash) {
