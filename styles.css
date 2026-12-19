@@ -375,7 +375,8 @@ h1,h2,h3{margin:0;font-weight:400}
   .approach{padding:56px 16px}
   .approach__box{border-radius:30px}
   .approach__lead,.approach__end{font-size:17px}
-  .proof{padding:56px 0 40px}
+  .proof{padding:56px 0 0}
+  .story{padding-top:0}
   .proof .h2{padding-inline:16px;margin-bottom:22px}
   .story__grid{grid-template-columns:1fr}
   .story__photo{order:2;height:auto;aspect-ratio:596/587;-webkit-mask:linear-gradient(180deg,transparent 0,#000 70px);mask:linear-gradient(180deg,transparent 0,#000 70px)}
@@ -406,7 +407,7 @@ h1,h2,h3{margin:0;font-weight:400}
   .vids{--w:62vw}
   .vid__frame,.vid__link:focus-visible{border-radius:22px}
   .vid__name{font-size:21px}
-  .fit{padding:56px 0}
+  .fit{padding:24px 0 56px}
   .fit .h2{padding-inline:16px;margin-bottom:28px}
   .fit__cards{flex-direction:column;align-items:center;gap:28px}
   .fit-card{width:100%;max-width:430px;min-height:0;border-radius:36px;padding:32px 24px}
@@ -501,7 +502,7 @@ h1,h2,h3{margin:0;font-weight:400}
 @media (max-width:700px){
   .wall{--u:min(.222vw,1px)}
   .wall__row + .wall__row{margin-top:-22px}
-  .wall__track{padding:18px 16px 44px}
+  .wall__track{padding:18px 16px 12px}
   .wa{width:min(max(var(--w),372)*var(--u),88vw)}
   .wa__card{padding:5px;border-radius:22px}
   .wa__card img{border-radius:17px}
