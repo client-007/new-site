@@ -45,7 +45,9 @@ h1,h2,h3{margin:0;font-weight:400}
 .cta__text{flex:1;text-align:center;white-space:nowrap}
 .cta__icon{flex:none;display:grid;place-items:center;width:51px;height:48px;border-radius:50%;
   background:radial-gradient(circle at 42% 38%,#e9ffe6 0,#9cf792 38%,#3fd82f 100%);box-shadow:0 0 14px rgba(63,216,47,.45)}
-.cta__icon svg{width:46%;fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cta__icon svg{width:46%;fill:none;stroke:#000;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}
+/* same line weight on every arrow, whatever the icon's size */
+.cta__icon svg path{vector-effect:non-scaling-stroke}
 .cta--lg{--h:81px;width:366px;font-size:clamp(22px,2vw,28.9px);padding-inline:34px 12px;background:linear-gradient(270deg,rgba(82,82,82,.28),rgba(170,168,168,.28))}
 .cta--lg .cta__icon{width:67px;height:64px}
 .cta--phone{--h:67px;width:366px;font-size:28.9px;color:var(--white);padding-inline:38px 15px;background:rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
@@ -55,7 +57,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .cta--form:hover{box-shadow:0 10px 26px rgba(20,180,6,.42),inset 0 1px 1px rgba(255,255,255,.45)}
 
 .cta--form .cta__icon{width:40px;height:25px;border-radius:13px;background:#fff;box-shadow:none}
-.cta--form .cta__icon svg{width:60%;stroke-width:2}
+.cta--form .cta__icon svg{width:60%}
 
 /* ---------- HERO ---------- */
 .hero{position:relative;overflow:hidden;padding-bottom:24px}
