@@ -146,7 +146,7 @@
     const P = PALETTE[cv.dataset.dots] || PALETTE.hero;
     const ctx = cv.getContext('2d');
     const host = cv.parentElement;
-    let W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
+    let amp = 0, W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
     const PAD = cv.dataset.pad ? +cv.dataset.pad : 12, GAP = 22, R = 158, FEATHER = cv.dataset.feather ? +cv.dataset.feather : 70, MIN = cv.dataset.min != null ? +cv.dataset.min : 0.2;   // R: reach of the glow
     // text areas: dots fade smoothly to 20% under them so they don't hurt readability
     const TEXT_SEL = cv.dataset.text || '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
@@ -173,7 +173,7 @@
       for (let y = GAP / 2; y < H; y += GAP) {
         for (let x = GAP / 2; x < W; x += GAP) {
           const d = Math.hypot(x - mx, y - my);
-          const k = d < R ? 1 - d / R : 0;
+          const k = (d < R ? 1 - d / R : 0) * amp;     // amp: the glow fades in instead of popping
           const edge = P.edge ? Math.max(0, 1 - Math.min(x, W - x) / (W * 0.28)) * P.edge : 0;
           const a = (P.a0 + edge + k * P.aHot) * dim(x, y);
           const c = k > 0 ? P.base.map((v, i) => Math.round(v + (P.hot[i] - v) * k)) : P.base;
@@ -192,7 +192,8 @@
     const loop = () => {
       const sp = canHover ? 0.18 : 0.04; mx += (tx - mx) * sp; my += (ty - my) * sp;
       draw();
-      raf = (Math.abs(tx - mx) + Math.abs(ty - my) > 0.5) ? requestAnimationFrame(loop) : 0;
+      amp += (1 - amp) * 0.045;
+      raf = (Math.abs(tx - mx) + Math.abs(ty - my) > 0.5 || amp < 0.99) ? requestAnimationFrame(loop) : 0;
     };
     if (!reduce && canHover) {
       host.addEventListener('pointermove', e => {
@@ -201,7 +202,7 @@
         if (mx < -900) { mx = tx; my = ty; }
         if (!raf) raf = requestAnimationFrame(loop);
       });
-      host.addEventListener('pointerleave', () => { tx = ty = mx = my = -999; draw(); });
+      host.addEventListener('pointerleave', () => { tx = ty = mx = my = -999; amp = 0; draw(); });
     } else if (!reduce) {
       // touch devices: a soft glow drifts to random spots in the visible part, away from text —
       // on scroll, and also every few seconds while the section is on screen; a finger on the page pulls it too
