@@ -146,8 +146,8 @@
     const P = PALETTE[cv.dataset.dots] || PALETTE.hero;
     const ctx = cv.getContext('2d');
     const host = cv.parentElement;
-    let amp = 0, W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
-    const PAD = cv.dataset.pad ? +cv.dataset.pad : 12, GAP = 22, R = 158, FEATHER = cv.dataset.feather ? +cv.dataset.feather : 70, MIN = cv.dataset.min != null ? +cv.dataset.min : 0.2;   // R: reach of the glow
+    let amp = 0, goal = 1, next = null, W = 0, H = 0, dpr = 1, mx = -999, my = -999, tx = -999, ty = -999, raf = 0, zones = [];
+    const PAD = cv.dataset.pad ? +cv.dataset.pad : 12, GAP = 22, R = 158, FEATHER = cv.dataset.feather ? +cv.dataset.feather : 70, MIN = cv.dataset.min != null ? +cv.dataset.min : 0.12;   // under text: very faint, rising gradually outside   // R: reach of the glow
     // text areas: dots fade smoothly to 20% under them so they don't hurt readability
     const TEXT_SEL = cv.dataset.text || '.hero__text,.approach__box,.method__intro,.step__text,.method__end,.faq__side,.faq__list';
     const measure = () => {
@@ -192,17 +192,23 @@
     const loop = () => {
       const sp = canHover ? 0.18 : 0.04; mx += (tx - mx) * sp; my += (ty - my) * sp;
       draw();
-      amp += (1 - amp) * 0.045;
-      raf = (Math.abs(tx - mx) + Math.abs(ty - my) > 0.5 || amp < 0.99) ? requestAnimationFrame(loop) : 0;
+      amp += (goal - amp) * (goal ? 0.045 : 0.07);          // fades in, and out before moving or leaving
+      if (!goal && amp < 0.03) {
+        amp = 0;
+        if (next) { mx = tx = next[0]; my = ty = next[1]; next = null; goal = 1; }   // reappear in the new spot
+        else { tx = ty = mx = my = -999; }
+      }
+      raf = (Math.abs(tx - mx) + Math.abs(ty - my) > 0.5 || Math.abs(goal - amp) > 0.01) ? requestAnimationFrame(loop) : 0;
     };
     if (!reduce && canHover) {
       host.addEventListener('pointermove', e => {
         const r = host.getBoundingClientRect();
         tx = e.clientX - r.left; ty = e.clientY - r.top;
-        if (mx < -900) { mx = tx; my = ty; }
+        if (mx < -900) { mx = tx; my = ty; amp = 0; }
+        goal = 1; next = null;
         if (!raf) raf = requestAnimationFrame(loop);
       });
-      host.addEventListener('pointerleave', () => { tx = ty = mx = my = -999; amp = 0; draw(); });
+      host.addEventListener('pointerleave', () => { goal = 0; next = null; if (!raf) raf = requestAnimationFrame(loop); });
     } else if (!reduce) {
       // touch devices: a soft glow drifts to random spots in the visible part, away from text —
       // on scroll, and also every few seconds while the section is on screen; a finger on the page pulls it too
@@ -217,8 +223,9 @@
         for (let i = 0; i < 25; i++) {
           const x = 20 + Math.random() * (W - 40), y = top + 20 + Math.random() * (bot - top - 40);
           if (free(x, y)) {
-            if (mx < -900) { mx = x; my = y; }
-            tx = x; ty = y; if (!raf) raf = requestAnimationFrame(loop); return;
+            if (mx < -900) { mx = tx = x; my = ty = y; amp = 0; goal = 1; }   // first glow: fade in on the spot
+            else { next = [x, y]; goal = 0; }                                // later: fade out, then in at the new spot
+            if (!raf) raf = requestAnimationFrame(loop); return;
           }
         }
       };
@@ -226,7 +233,7 @@
       setInterval(() => wander(2400), 2600);
       host.addEventListener('pointermove', e => {
         const r = host.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
-        if (mx < -900) { mx = tx; my = ty; } last = performance.now(); if (!raf) raf = requestAnimationFrame(loop);
+        if (mx < -900) { mx = tx; my = ty; amp = 0; } goal = 1; next = null; last = performance.now(); if (!raf) raf = requestAnimationFrame(loop);
       }, { passive: true });
     }
     new ResizeObserver(size).observe(host);
