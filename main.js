@@ -373,17 +373,17 @@
     });
     const stop = () => { if (playing) { playing.querySelector('iframe').remove(); playing.querySelector('.vid__link').hidden = false; playing = null; } };
     const go = p => { if (Math.round(p) !== pos) stop(); pos = Math.round(p); layout(); };
-    const play = c => {
+    const play = (c, auto = false) => {
       stop();
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
+      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${auto ? '&mute=1' : ''}`;
       f.title = c.querySelector('.vid__name').textContent;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       c.querySelector('.vid__link').hidden = true;
       c.querySelector('.vid__frame').append(f);
       f.addEventListener('load', () => f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*'));
-      playing = c; f.focus({ preventScroll: true });
+      playing = c; if (!auto) f.focus({ preventScroll: true });
     };
     vids.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') go(pos + 1); else if (e.key === 'ArrowRight') go(pos - 1); else return;
@@ -419,8 +419,17 @@
     // video finished: back to its cover, so the carousel can move on
     addEventListener('message', e => {
       if (!playing || e.source !== playing.querySelector('iframe').contentWindow) return;
-      try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 0) { stop(); idle = 0; } } catch (err) { /* not a player message */ }
+      try { const d = JSON.parse(e.data); const st = d.info && d.info.playerState; if (st === 0) { stop(); idle = 0; } else if (st === 2) paused = true; } catch (err) { /* not a player message */ }
     });
+    // scrolling to the carousel starts the centred video by itself (muted, as browsers require);
+    // leaving the section stops it. Once a visitor pauses a video, it no longer starts on its own.
+    let paused = false;
+    if (!reduce && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (e.intersectionRatio >= 0.6 && !playing && !paused && x0 === null) play(cards[((pos % N) + N) % N], true);
+        else if (!e.isIntersecting) stop();
+      }, { threshold: [0, 0.6] }).observe(track);
+    }
     // moves one video every 5 seconds; waits while a video plays, on drag, hover or keyboard focus, and off screen
     let idle = 0, seen = false;
     if (!reduce && 'IntersectionObserver' in window) {
