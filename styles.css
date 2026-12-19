@@ -392,10 +392,10 @@ h1,h2,h3{margin:0;font-weight:400}
   .story__text{padding:8px 20px 32px}
   .story__text p{font-size:18px}
   .wins{padding:56px 16px;display:grid;align-items:center}
-  .wins__bg{inset:0;height:100%;width:100%;object-fit:cover;object-position:22% 50%;opacity:.9;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+  .wins__bg{inset:0;height:100%;width:100%;object-fit:cover;object-position:22% 50%;opacity:1;filter:brightness(.55) contrast(1.1);-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
   .wins__card{background:rgba(255,255,255,.72)}
   .wins__card{grid-template-columns:1fr;border-radius:36px;justify-items:center}
-  .wins__photo{width:220px;margin:-28px 0 0;order:2;border-radius:0 0 36px 36px}
+  .wins__photo{width:240px;margin:-28px 0 0;order:2;border-radius:0}
   .wins__body{padding:26px 20px 6px}
   .wins__body p{text-align:center;font-size:18px}
   .method__intro{padding-inline:4px}
