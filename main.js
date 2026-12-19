@@ -410,7 +410,8 @@
   if (vids) {
     const track = vids.querySelector('.vids__track');
     const cards = [...track.children], N = cards.length;
-    let pos = 0, playing = null;                 // pos: index of the centred video (fractional while dragging)
+    // starts centred on Alex & Shaked's video
+    let pos = Math.max(0, cards.findIndex(c => c.dataset.yt === '7kfWegiK4KI')), playing = null;   // pos: index of the centred video (fractional while dragging)
     const layout = () => cards.forEach((c, i) => {
       const o = ((i - pos + N / 2) % N + N) % N - N / 2;      // shortest way round: -N/2 .. N/2
       const old = parseFloat(c.style.getPropertyValue('--o'));
