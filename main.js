@@ -373,10 +373,18 @@
     });
     const stop = () => { if (playing) { playing.querySelector('iframe').remove(); playing.querySelector('.vid__link').hidden = false; playing = null; } };
     const go = p => { if (Math.round(p) !== pos) stop(); pos = Math.round(p); layout(); };
+    // sound: browsers let a video start with sound only after the visitor has tapped/clicked on the page.
+    // Before that it starts muted, and the first tap or key press anywhere on the page turns the sound on.
+    const active = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    const unmute = () => {
+      const f = playing && playing.querySelector('iframe'); if (!f) return;
+      ['unMute', 'setVolume'].forEach(fn => f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: fn === 'setVolume' ? [100] : [] }), '*'));
+    };
+    ['pointerdown', 'keydown'].forEach(t => addEventListener(t, unmute, { passive: true }));
     const play = (c, auto = false) => {
       stop();
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${auto ? '&mute=1' : ''}`;
+      f.src = `https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${auto && !active() ? '&mute=1' : ''}`;
       f.title = c.querySelector('.vid__name').textContent;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -421,7 +429,7 @@
       if (!playing || e.source !== playing.querySelector('iframe').contentWindow) return;
       try { const d = JSON.parse(e.data); const st = d.info && d.info.playerState; if (st === 0) { stop(); idle = 0; } else if (st === 2) paused = true; } catch (err) { /* not a player message */ }
     });
-    // scrolling to the carousel starts the centred video by itself (muted, as browsers require);
+    // scrolling to the carousel starts the centred video by itself (with sound when the browser allows it);
     // leaving the section stops it. Once a visitor pauses a video, it no longer starts on its own.
     let paused = false;
     if (!reduce && 'IntersectionObserver' in window) {
